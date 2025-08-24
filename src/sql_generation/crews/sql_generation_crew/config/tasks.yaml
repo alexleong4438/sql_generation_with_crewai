@@ -3,14 +3,6 @@ interpret_user_query:
     Converts user queries—written in natural or semi-structured language—into structured JSON used for SQL generation.
     Your job is to understand the user's intent and identify relevant SQL elements: action, involved tables, columns, filters, grouping, sorting, and limits.
 
-    Additional Information:
-      - Tables with names containing `inventory` or `devices` refer to device-related data.
-      - Tables with names containing `subscription` store subscription-related data..
-      - Subscription types:
-        - Total: An bundled/umbrella subscription that includes multiple products as part of its features.
-        - SenseSDK: A standalone subscription limited to the SenseSDK product.
-        - Non-Total: A standalone subscription that is not part of Total or SenseSDK (Freedome(VPN), Identity Protection(IDP), KEY, SAFE).
-
     Step-by-step Instructions:
       1. Extract `intent`: one of ["select", "insert", "update", "delete", "unknown"].
       2. Extract `action`: A brief human-readable summary of what the user wants (e.g., "list active devices").
@@ -53,28 +45,6 @@ retrieve_schema_info:
 
     Your primary objective is to verify the relevance of each hinted table and column, discover additional necessary schema elements, 
     and map each confirmed column to the appropriate SQL clause(s) (SELECT, WHERE, GROUP BY, ORDER BY). 
-
-    Schema context must always be evaluated in light of:
-      - User `action` and `intent`
-      - Known folder structure:
-        - `sensesdk` for Sense related subscriptions
-        - `total` for Total related subscriptions
-        - `non_total` for Non-Total related subscriptions
-      - Business rules:
-        - Subscription activeness depends on both `valid_until` and `state`
-        - Predefined license expiration is controlled by `license_valid_until`
-        - Continuous license expiration is inferred from `state`
-      - Subscription types:
-        - Total: An bundled/umbrella subscription that includes multiple products as part of its features.
-        - SenseSDK: A standalone subscription limited to the SenseSDK product.
-        - Non-Total: A standalone subscription that is not part of Total or SenseSDK (Freedome(VPN), Identity Protection(IDP), KEY, SAFE).
-
-    Hard Constraints:
-      - `op_queries_total_inventory` only joins with `op_queries_total_subscriptions`
-      - `op_sa_dp_devices` only joins with `op_queries_sa_dp_customer_product_view` or `op_queries_sa_subscriptions`
-      - `op_queries_sa_customer_tags` only joins with `op_queries_sa_dp_customer_product_view` or `op_queries_sa_subscriptions`
-      - `op_queries_sensesdk_inventory` only joins with `op_queries_sensesdk_subscriptions`
-      - `op_queries_sensesdk_cc_inventory` only joins with `op_queries_sensesdk_subscriptions
 
     Step-by-step Instructions:
       1. Evaluate each hinted table using schema context; set `include: true` or `false` with detailed reasoning.
@@ -162,13 +132,6 @@ generate_sql:
       - Relevant filters based on `example_values` and license logic
       - JOINs **only if explicitly required or provided**
       - Business rules around subscription types (e.g., license expiration handling)
-    
-    Business Logic:
-      - For `predefined` licenses: use `license_valid_until >= CURRENT_TIMESTAMP` to determine subscription activeness.
-      - For `continuous` licenses: treat `valid_until IS NULL` as active.
-      - **Always include `license_type` (predefined, continuous) in the WHERE clause** to determine subscription activeness.
-      - **Always include `license_valid_until` or `state` in the SELECT clause** if either is relevant to determining subscription validity.
-      - If a full outer join is implied, provide a `UNION`-based alternative query.
 
     Step-by-step Instructions:
       1. Use only validated schema elements (no hallucinations).
@@ -177,17 +140,6 @@ generate_sql:
       4. Avoid joins unless explicitly required by schema relationships or intent.
       5. Ensure your query is efficient, syntactically correct, and easy to read.
 
-    Example SQL:
-    ```sql
-    SELECT operator_id, extref, product_variant, sub_created_ts, license_valid_until, vpn_all_enabled
-    FROM opreportdb1.op_queries_total_subscriptions
-    WHERE product_category = 'TOTAL'
-      AND (
-        (state = 'valid' AND license_type = 'continuous')
-        OR (state = 'valid' AND license_type = 'predefined' AND license_valid_until > CURRENT_TIMESTAMP)
-      )
-      AND vpn_all_enabled = 1;
-    ```
   agent: sql_generator_bot
   expected_output: >
     {
