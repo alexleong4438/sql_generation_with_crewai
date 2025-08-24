@@ -1,0 +1,27 @@
+initial_query_check:
+  description: >
+    Input:
+    "User input: {user_input}"
+
+    Perform a quick validation of the user's input to determine if:
+      - It includes a mutation-type SQL intent (e.g., UPDATE, INSERT, DELETE).
+      - It is too vague to be meaningfully interpreted for SQL generation.
+
+    Step-by-step Instructions:
+      1. Scan the input for mutation-related keywords: "update", "insert", "delete", "remove", "add", "change".
+        - Mark the query as `requires_non_select_intent = true` if any of these keywords are detected.
+      2. Mark the query as `is_too_general = true` if:
+        - It is under 15 characters long.
+        - It lacks reference to concrete filters, entities, or subscription types (Total, Non-Total, SenseSDK). 
+      3. If either flag is set to true, return `status: fail`. Otherwise, return `status: success`.
+      4. Always include `reasoning`: a natural-language explanation justifying the outcome. 
+
+  agent: query_guard_bot
+  expected_output: >
+    {
+      "status": "success" | "fail",
+      "user_input": "{user_input}",
+      "requires_non_select_intent": true | false,
+      "is_too_general": true | false,
+      "reasoning": "Explanation of how you determined the intent type and specificity of the input."
+    }

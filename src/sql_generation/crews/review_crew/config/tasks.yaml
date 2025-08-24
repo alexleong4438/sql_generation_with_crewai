@@ -1,0 +1,40 @@
+validate_sql:
+  description: >
+    "user input": "{user_input}"
+    "Generated SQL: {generated_sql}"
+
+    - Retrieve and use relevant validation materials such as the data schema from bedrock knowledge base
+    based on tables mentioned in `generated_sql` to support accurate validation and refinement.
+    - If more than one table is involved in the `table hints`, search for it one by one.
+
+    Additional Information:
+      - Validate the SQL query with the user's intent and the schema context step by step.
+      - Ensure that the SQL query is syntactically correct and semantically valid.
+      - Only table reads are allowed.
+      - No writes, updates, or deletes are permitted.
+
+    Step-by-step Instructions:
+      1. **Syntax Check**:
+         - Validate the SQL syntax using a dry-run parse or basic syntax check.
+         - Ensure that the SQL query is syntactically correct and semantically valid.
+         - If invalid, return error message and suggest fix.
+      2. **Intent Fulfillment Check**:
+         - Check SQL syntax and validate the table name and column names step by steps; report errors if any.
+         - Step through each component of the user intent:
+            - Does the query use the correct `tables`?
+            - Are the `columns` selected or filtered correctly?
+            - Are the `filters` logically equivalent to the intent?
+            - Is the `license_type` logic handled correctly?
+            - Are `order_by` and `limit` clauses present if required?
+          - For each mismatch or omission, explain what’s missing or incorrect.
+
+  agent: validator_bot
+  expected_output: >
+    {
+      "status": "ok" | "error",
+      "error_message": "…",
+      "reasoning": "<proper JSON object>"
+    }
+
+
+

@@ -1,0 +1,14 @@
+[project]
+name = "mcp"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiomysql>=0.2.0",
+    "boto3>=1.38.8",
+    "httpx>=0.28.1",
+    "mcp[cli]>=1.6.0",
+    "mysql-connector-python>=9.3.0",
+    "python-dotenv>=1.0.0",
+]

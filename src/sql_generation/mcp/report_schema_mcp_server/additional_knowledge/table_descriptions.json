@@ -1,0 +1,31 @@
+{
+  "tables": {
+    "op_queries_sa_customer_tags": {
+      "description": "Table used to manage customer tags associated with non-Total subscriptions. It includes details about the customer, the tag label, and the tag value."
+    },
+    "op_queries_sa_dp_customer_product_view": {
+      "description": "This table contains information about all the non-TOTAL subscriptions and small subset of `TOTAL` subscriptions before `op_queries_total_subscriptions` table existed. It includes details about the customer, their licenses, and the status of their subscriptions. This table usually combines data from the `op_queries_sa_subscriptions` table to provide a comprehensive view of the customer's subscription status based on `extref`."
+    },
+    "op_queries_sa_dp_devices": {
+      "description": "Table for managing data of devices in the non-Total product, including product information, last seen time, and platform details."
+    },
+    "op_queries_sa_subscriptions": {
+      "description": "This table contains data on all non-TOTAL subscriptions, along with a limited subset of TOTAL subscriptions recorded prior to the creation of the op_queries_total_subscriptions table. It includes customer information, license details, and subscription status. The table is typically used in conjunction with the op_queries_sa_dp_customer_product_view table to provide a complete view of a customer's subscription status."
+    },
+    "op_queries_total_inventory": {
+      "description": "This table contains information about devices associated with Total subscriptions. It includes device details, user information, feature-specific data (such as VPN, URF, IDP, and EPP), as well as password-related statistics for each device."
+    },
+    "op_queries_total_subscriptions": {
+      "description": "This table contains subscriptions exclusively from the TOTAL product category, along with a small subset of TOTAL subscriptions that were previously stored in the op_queries_sa_dp_customer_product_view table before this table was introduced. It includes information on subscription status, license usage, and feature-specific details such as VPN, URF, IDP, and EPP enabled for each subscription. The table is typically used in conjunction with the op_queries_total_inventory table to provide a comprehensive view of a customer's subscription status."
+    },
+    "op_queries_sensesdk_cc_inventory":{
+      "description": "The op_queries_sensesdk_cc_inventory table contains information about Sense SDK devices associated with users. It includes device-specific attributes such as operating system, OS version, manufacturer, model, and MAC addresses."
+    },
+    "op_queries_sensesdk_inventory":{
+      "description": "The op_queries_sensesdk_inventory table contains information about Sense SDK devices. It includes device identifiers, operating system and firmware details, manufacturer and model information, as well as geographic location data."
+    },
+    "op_queries_sensesdk_subscriptions":{
+      "description": "The op_queries_sensesdk_subscriptions table stores information about SenseSDK subscriptions. This includes information on subscription lifecycle events, license types and validity periods, associated user identifiers, and registration details for both routers and management apps."
+    }
+  }
+}
